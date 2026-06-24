@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#00C896;--gd:#007A5A;--gl:rgba(0,200,150,0.12);
+  --b:#4F8EF7;--bd:#1A5CC8;--bl:rgba(79,142,247,0.12);
+  --a:#F7A033;--al:rgba(247,160,51,0.12);
+  --r:#F74F4F;--rl:rgba(247,79,79,0.12);
+  --p:#A259FF;--pl:rgba(162,89,255,0.12);
+  --bg0:#0F1117;--bg1:#161B27;--bg2:#1E2535;--bg3:#252E42;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --t1:#F0F4FF;--t2:#9BA5BF;--t3:#5A6480;
+  --radius:10px;--radius-lg:16px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg0);color:var(--t1);min-height:600px;overflow:hidden}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--bg1);border-bottom:1px solid var(--border);position:relative;z-index:10}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--g),var(--b));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.logo-text{font-size:13px;font-weight:600;color:var(--t1)}
+.logo-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.topbar-pills{display:flex;gap:6px;margin-left:auto;align-items:center}
+.pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid var(--border2)}
+.pill.green{color:var(--g);border-color:rgba(0,200,150,0.3);background:var(--gl)}
+.pill.blue{color:var(--b);border-color:rgba(79,142,247,0.3);background:var(--bl)}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* TABS */
+.tabs{display:flex;padding:0 20px;background:var(--bg1);border-bottom:1px solid var(--border);overflow-x:auto;gap:2px}
+.tab{padding:9px 16px;font-size:12px;color:var(--t3);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;border-radius:var(--radius) var(--radius) 0 0;letter-spacing:.2px}
+.tab.active{color:var(--g);border-bottom-color:var(--g);background:rgba(0,200,150,0.06);font-weight:500}
+.tab:hover:not(.active){color:var(--t2);background:var(--bg2)}
+
+/* LAYOUT */
+.content{padding:16px 20px;height:calc(100vh - 90px);overflow-y:auto;background:var(--bg0)}
+.panel{display:none;animation:fadeIn .2s}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+
+/* CARDS */
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card:last-child{margin-bottom:0}
+.ct{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.ct-dot{width:6px;height:6px;border-radius:50%;background:var(--g)}
+
+/* KPI METRICS */
+.kpi{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.08;background:var(--kpi-color,var(--g));transform:translate(20px,-20px)}
+.kpi-label{font-size:10px;color:var(--t3);margin-bottom:6px;font-weight:500;letter-spacing:.4px;text-transform:uppercase}
+.kpi-val{font-size:26px;font-weight:700;color:var(--t1);line-height:1}
+.kpi-sub{font-size:10px;color:var(--t3);margin-top:4px}
+.kpi-badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;margin-top:5px}
+
+/* STATUS BADGES */
+.sb{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;letter-spacing:.2px}
+.sb::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.pass{background:rgba(0,200,150,.15);color:var(--g)}.pass::before{background:var(--g)}
+.crack{background:rgba(247,160,51,.15);color:var(--a)}.crack::before{background:var(--a)}
+.fail{background:rgba(247,79,79,.15);color:var(--r)}.fail::before{background:var(--r)}
+.target{background:rgba(0,200,150,.12);color:var(--g)}
+.miss{background:rgba(247,79,79,.12);color:var(--r)}
+
+/* FORM */
+.fg{margin-bottom:10px}
+.fl{font-size:11px;color:var(--t3);margin-bottom:4px;display:block;font-weight:500;letter-spacing:.2px}
+input,select{width:100%;padding:8px 10px;font-size:12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg2);color:var(--t1);font-family:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 2px rgba(0,200,150,.15)}
+select option{background:var(--bg2)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* BUTTONS */
+.btn{background:linear-gradient(135deg,var(--g),#00A87A);color:#0A1A14;border:none;padding:10px 16px;border-radius:var(--radius);font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-top:10px;font-family:inherit;letter-spacing:.3px;transition:all .2s;box-shadow:0 4px 12px rgba(0,200,150,.2)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,200,150,.3)}
+.btn:active{transform:translateY(0)}
+.btn-danger{background:none;color:var(--r);border:1px solid rgba(247,79,79,.3);padding:4px 10px;border-radius:6px;font-size:10px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-danger:hover{background:var(--rl)}
+.btn-outline{background:none;color:var(--g);border:1px solid rgba(0,200,150,.3);padding:7px 14px;border-radius:var(--radius);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s;letter-spacing:.2px}
+.btn-outline:hover{background:var(--gl)}
+
+/* LIVE RESULTS */
+.res-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.res-row:last-child{border:none}
+.res-label{color:var(--t3);font-size:11px}
+.res-val{font-weight:600;color:var(--t1)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:900px}
+thead tr{background:var(--bg2)}
+th{padding:8px 10px;font-weight:600;font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border2)}
+td{padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+tr:last-child td{border:none}
+.td-mono{font-family:monospace;font-size:10px}
+.td-num{color:var(--t2);font-size:11px}
+.td-hi{font-weight:600;color:var(--t1)}
+
+/* OEM CHIP */
+.oem-chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;background:var(--bg3);color:var(--t2)}
+
+/* CHART */
+.cw{position:relative;width:100%}
+.chart-label{font-size:11px;font-weight:500;color:var(--t2);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.chart-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--t3);margin-top:8px}
+.li{display:flex;align-items:center;gap:4px}
+.ls{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filter-chip{padding:5px 12px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--t3);transition:all .15s;font-weight:500}
+.filter-chip.active{background:var(--gl);color:var(--g);border-color:rgba(0,200,150,.35)}
+.filter-chip:hover:not(.active){color:var(--t1);background:var(--bg3)}
+
+/* TOAST */
+.toast{display:none;position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:var(--radius);font-size:12px;font-weight:500;z-index:999;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slideUp .25s}
+.toast.show{display:flex;align-items:center;gap:8px}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* SAVE */
+.save-dot{width:7px;height:7px;border-radius:50%;background:var(--t3);transition:all .3s}
+.save-dot.saving{background:var(--a);box-shadow:0 0 6px var(--a)}
+.save-dot.saved{background:var(--g);box-shadow:0 0 6px var(--g)}
+
+/* SECTION DIVIDER */
+.sdiv{height:1px;background:var(--border);margin:14px 0}
+
+/* GLOWING ACCENT */
+.glow-card{border-color:rgba(0,200,150,.25);box-shadow:0 0 0 1px rgba(0,200,150,.1),inset 0 1px 0 rgba(0,200,150,.08)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">VC</div>
+    <div>
+      <div class="logo-text">Bushing Durability Prediction</div>
+      <div class="logo-sub">PC-1 Stiff Bushings · 2024 Dataset · All OEMs</div>
+    </div>
+  </div>
+  <div class="topbar-pills">
+    <div class="pill green"><span class="pill-dot"></span><span id="save-label">Saved</span></div>
+    <div class="pill blue" id="count-pill">47 parts</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="sw('overview',this)">Overview</button>
+  <button class="tab" onclick="sw('dataset',this)">Dataset</button>
+  <button class="tab" onclick="sw('charts',this)">Graphical Analysis</button>
+  <button class="tab" onclick="sw('add',this)">Add Entry</button>
+  <button class="tab" onclick="sw('report',this)">Summary Report</button>
+</div>
+
+<div class="content">
+
+<!-- OVERVIEW -->
+<div class="panel active" id="panel-overview">
+  <div class="g5" style="margin-bottom:14px" id="kpi-row"></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot"></span>Quality Pred. Durability — PC-1 New vs LDSim</div>
+        <div class="cw" style="height:200px"><canvas id="ov-c1"></canvas></div>
+        <div class="leg"><div class="li"><div class="ls" style="background:var(--g)"></div>PC-1 new</div><div class="li"><div class="ls" style="background:var(--b);opacity:.7"></div>LDSim</div></div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot" style="background:var(--a)"></span>Durability Damage Index — PC-1</div>
+        <div class="cw" style="height:200px"><canvas id="ov-c2"></canvas></div>
+        <div class="leg"><div class="li"><div class="ls" style="background:var(--g)"></div>&lt;0.7 safe</div><div class="li"><div class="ls" style="background:var(--a)"></div>0.7–1.0</div><div class="li"><div class="ls" style="background:var(--r)"></div>&gt;1.0 exceeds</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot" style="background:var(--b)"></span>Strain amplitude vs mean strain</div>
+        <div class="cw" style="height:200px"><canvas id="ov-c3"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot" style="background:var(--p)"></span>OEM distribution</div>
+        <div class="cw" style="height:200px"><canvas id="ov-c4"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATASET -->
+<div class="panel" id="panel-dataset">
+  <div class="filter-bar" id="filter-bar">
+    <button class="filter-chip active" onclick="setFilter('All',this)">All</button>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>OEM</th><th>Part</th><th>Compound</th><th>T°C</th>
+            <th>Status</th><th>StiffΔ</th><th>Dur Pot</th>
+            <th>GL Strain</th><th>Dam LDSim</th><th>Pred Dur LDSim</th>
+            <th>eps1_en</th><th>Amp</th><th>Dam PC-1</th><th>Pred Dur PC-1</th>
+            <th>Pot/Pred</th><th>R-Ratio</th><th>Mean ε</th><th>ε Amp</th>
+            <th>Target</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="ds-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="panel" id="panel-charts">
+  <div class="g4" id="chart-kpi" style="margin-bottom:14px"></div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ct"><span class="ct-dot"></span>Pred. Durability PC-1 vs LDSim per part</div>
+      <div class="cw" style="height:240px"><canvas id="c1"></canvas></div>
+      <div class="leg"><div class="li"><div class="ls" style="background:var(--g)"></div>PC-1</div><div class="li"><div class="ls" style="background:var(--b);opacity:.7"></div>LDSim (capped)</div></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--a)"></span>Damage index PC-1 per part</div>
+      <div class="cw" style="height:240px"><canvas id="c2"></canvas></div>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--b)"></span>Test pred. dura vs actual potential (scatter)</div>
+      <div class="cw" style="height:240px"><canvas id="c3"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--p)"></span>Strain amplitude vs mean strain</div>
+      <div class="cw" style="height:240px"><canvas id="c4"></canvas></div>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ct"><span class="ct-dot"></span>PC-1 vs LDSim damage (all parts, line)</div>
+      <div class="cw" style="height:200px"><canvas id="c5"></canvas></div>
+      <div class="leg"><div class="li"><div class="ls" style="background:var(--g)"></div>PC-1</div><div class="li"><div class="ls" style="background:var(--b);opacity:.6"></div>LDSim</div></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--b)"></span>GL Strain vs eps1_en per part</div>
+      <div class="cw" style="height:200px"><canvas id="c6"></canvas></div>
+      <div class="leg"><div class="li"><div class="ls" style="background:var(--b)"></div>GL Strain</div><div class="li"><div class="ls" style="background:var(--g);opacity:.7"></div>eps1_en</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ENTRY -->
+<div class="panel" id="panel-add">
+  <div class="g2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot" style="background:var(--b)"></span>Part identification</div>
+        <div class="r2">
+          <div class="fg"><label class="fl">OEM</label>
+            <select id="n-oem" onchange="compute()">
+              <option value="">Select OEM...</option>
+              <option>Audi</option><option>BMW</option><option>Mercedes Benz</option>
+              <option>Porsche</option><option>Volvo</option><option>Ford</option>
+              <option>NIO</option><option>HMC</option><option>SAIC</option>
+              <option>Geely</option><option>Nissan</option><option>Tesla</option>
+              <option>JLR</option><option>Renault</option><option>MSIL</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Part number</label><input type="text" id="n-part" placeholder="XH-CB2153" oninput="compute()"></div>
+        </div>
+        <div class="r2">
+          <div class="fg"><label class="fl">Compound</label><input type="text" id="n-comp" placeholder="NR-C120A-500" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Temperature (°C)</label><input type="number" id="n-temp" value="23" oninput="compute()"></div>
+        </div>
+        <div class="r2">
+          <div class="fg"><label class="fl">Load directions</label><input type="text" id="n-load" placeholder="rad, tor" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Test status</label>
+            <select id="n-ts" onchange="compute()">
+              <option value="1">Passed 100%</option>
+              <option value="2">Passed w/ cracks</option>
+              <option value="3">Not passed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot" style="background:var(--a)"></span>Test results</div>
+        <div class="r3">
+          <div class="fg"><label class="fl">Stiffness drop @100%</label><input type="number" id="n-sd" placeholder="0.12" step="0.01" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Dura potential (×)</label><input type="number" id="n-dp" placeholder="2.0" step="0.1" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Cycles @20% drop</label><input type="number" id="n-cyc" placeholder="200000" oninput="compute()"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot" style="background:var(--b)"></span>LDSim prediction</div>
+        <div class="r3">
+          <div class="fg"><label class="fl">GL Strain</label><input type="number" id="n-gl" placeholder="5.0" step="0.01" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Total damage</label><input type="number" id="n-dl" placeholder="0.717" step="0.001" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Pred dura (LDSim)</label><input type="number" id="n-pl" placeholder="1.394" step="0.001" oninput="compute()"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct"><span class="ct-dot"></span>PC-1 prediction (eps1_en, no down scaling)</div>
+        <div class="r2">
+          <div class="fg"><label class="fl">eps1_en strain @ Frad max.</label><input type="number" id="n-e1s" placeholder="2.25" step="0.01" oninput="compute()"></div>
+          <div class="fg"><label class="fl">eps1_en amplitude</label><input type="number" id="n-e1a" placeholder="0.65" step="0.01" oninput="compute()"></div>
+        </div>
+        <div class="r2">
+          <div class="fg"><label class="fl">Total damage (PC-1)</label><input type="number" id="n-d1" placeholder="0.265" step="0.001" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Pred durability (PC-1)</label><input type="number" id="n-p1" placeholder="1.841" step="0.001" oninput="compute()"></div>
+        </div>
+        <div class="r3">
+          <div class="fg"><label class="fl">Pot / Pred ratio</label><input type="number" id="n-dr" placeholder="1.086" step="0.001" oninput="compute()"></div>
+          <div class="fg"><label class="fl">R-Ratio</label><input type="number" id="n-rr" placeholder="0.422" step="0.001" oninput="compute()"></div>
+          <div class="fg"><label class="fl">Mean strain</label><input type="number" id="n-ms" placeholder="1.6" step="0.01" oninput="compute()"></div>
+        </div>
+        <div class="fg"><label class="fl">Strain amplitude</label><input type="number" id="n-sa" placeholder="0.65" step="0.01" oninput="compute()"></div>
+      </div>
+
+      <div class="card glow-card">
+        <div class="ct"><span class="ct-dot" style="animation:pulse 1s infinite"></span>Computed results — live</div>
+        <div class="res-row"><span class="res-label">Quality pred. durability (PC-1 new)</span><span class="res-val" id="r1">—</span></div>
+        <div class="res-row"><span class="res-label">Durability damage index (PC-1)</span><span class="res-val" id="r2">—</span></div>
+        <div class="res-row"><span class="res-label">Test pred. durability (LDSim)</span><span class="res-val" id="r3">—</span></div>
+        <div class="res-row"><span class="res-label">Damage ratio PC-1 / LDSim</span><span class="res-val" id="r4">—</span></div>
+        <div class="res-row"><span class="res-label">Prediction status</span><span id="r5">—</span></div>
+        <button class="btn" onclick="addEntry()">+ Save entry to dataset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="panel" id="panel-report">
+  <div id="rep-kpi" style="margin-bottom:14px"></div>
+  <div class="g2" id="rep-charts" style="display:none">
+    <div class="card">
+      <div class="ct"><span class="ct-dot"></span>Pass / crack / fail distribution</div>
+      <div class="cw" style="height:260px"><canvas id="rc1"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--b)"></span>Pot / pred. durability ratio per part</div>
+      <div class="cw" style="height:260px"><canvas id="rc2"></canvas></div>
+      <div class="leg"><div class="li"><div class="ls" style="background:var(--g)"></div>≥1 on target</div><div class="li"><div class="ls" style="background:var(--r)"></div>&lt;1 below target</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var SEED=[{"id":1,"sheet":"Correlation","oem":"Audi","part":"XH-CB2153","compound":"NR-C120A-500","temp":23,"testStatus":1,"stiffDrop":0.12,"durPot":2.0,"cycles":200000.0,"partIdx":"000","loadDir":"rad","strainGL":5.0,"damLDSim":0.71692,"predDurLDSim":1.394856,"eps1S":2.25,"eps1A":0.65,"damPC1":0.265191,"predDurPC1":1.841859,"durRatio":1.08586,"rRatio":0.422222,"meanStrain":1.6,"strainAmp":0.65},{"id":2,"sheet":"Correlation","oem":"Audi","part":"XH-CB2154","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0.24,"durPot":1.2,"cycles":120000.0,"partIdx":"000","loadDir":"rad","strainGL":3.75,"damLDSim":0.22249,"predDurLDSim":4.494584,"eps1S":1.85,"eps1A":0.575,"damPC1":0.338001,"predDurPC1":1.711176,"durRatio":0.701272,"rRatio":0.378378,"meanStrain":1.275,"strainAmp":0.575},{"id":3,"sheet":"Correlation","oem":"Audi","part":"XH-CB2155","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0.07,"durPot":2.1,"cycles":210000.0,"partIdx":"000","loadDir":"rad","strainGL":4.6,"damLDSim":0.52663,"predDurLDSim":1.898866,"eps1S":2.2,"eps1A":0.65,"damPC1":0.407077,"predDurPC1":1.601043,"durRatio":1.311645,"rRatio":0.409091,"meanStrain":1.55,"strainAmp":0.65},{"id":4,"sheet":"Correlation","oem":"Audi","part":"XH-CB2150","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0.15,"durPot":1.75,"cycles":175000.0,"partIdx":"000","loadDir":"rad con","strainGL":2.0,"damLDSim":0.102256,"predDurLDSim":9.779358,"eps1S":1.8,"eps1A":0.5,"damPC1":0.558766,"predDurPC1":1.39721,"durRatio":1.252496,"rRatio":0.444444,"meanStrain":1.3,"strainAmp":0.5},{"id":5,"sheet":"Correlation","oem":"Audi","part":"XH-CB2156","compound":"NR-C120A-550","temp":23,"testStatus":1,"stiffDrop":0.15,"durPot":1.3,"cycles":130000.0,"partIdx":"000","loadDir":"rad","strainGL":3.4,"damLDSim":0.10692,"predDurLDSim":9.352787,"eps1S":1.85,"eps1A":0.5,"damPC1":0.139568,"predDurPC1":2.11122,"durRatio":0.615758,"rRatio":0.459459,"meanStrain":1.35,"strainAmp":0.5},{"id":6,"sheet":"Correlation","oem":"Audi","part":"XH-CB2151","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0.12,"durPot":1.2,"cycles":120000.0,"partIdx":"000","loadDir":"rad","strainGL":1.5,"damLDSim":0.32957,"predDurLDSim":3.034257,"eps1S":1.7,"eps1A":0.85,"damPC1":0.697657,"predDurPC1":1.246209,"durRatio":0.962921,"rRatio":0.0,"meanStrain":0.85,"strainAmp":0.85},{"id":7,"sheet":"Correlation","oem":"Audi","part":"XH-CB2152","compound":"NR-C120A-600","temp":23,"testStatus":1,"stiffDrop":0.16,"durPot":1.2,"cycles":120000.0,"partIdx":"000","loadDir":"rad con","strainGL":2.5,"damLDSim":0.017683,"predDurLDSim":4.0,"eps1S":1.5,"eps1A":0.4,"damPC1":0.009304,"predDurPC1":2.469084,"durRatio":0.48601,"rRatio":0.466667,"meanStrain":1.1,"strainAmp":0.4},{"id":8,"sheet":"Correlation","oem":"Audi","part":"XH-CB0926","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0.2,"durPot":0.75,"cycles":300000.0,"partIdx":"002","loadDir":"rad con","strainGL":2.625,"damLDSim":0.168488,"predDurLDSim":5.935141,"eps1S":1.5,"eps1A":0.65,"damPC1":1.8788,"predDurPC1":0.605649,"durRatio":1.238341,"rRatio":0.133333,"meanStrain":0.85,"strainAmp":0.65},{"id":9,"sheet":"Correlation","oem":"Audi","part":"XH-CB0926","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0.2,"durPot":1.0,"cycles":400000.0,"partIdx":"003","loadDir":"rad con","strainGL":2.15,"damLDSim":0.08,"predDurLDSim":12.5,"eps1S":1.3,"eps1A":0.65,"damPC1":1.348344,"predDurPC1":0.801967,"durRatio":1.246934,"rRatio":0.0,"meanStrain":0.65,"strainAmp":0.65},{"id":10,"sheet":"Correlation","oem":"Audi","part":"XH-CB0927","compound":"NR-C020A-500","temp":23,"testStatus":2,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"002G","loadDir":"rad rad con","strainGL":3.2,"damLDSim":1.25,"predDurLDSim":0.8,"eps1S":1.8,"eps1A":0.7,"damPC1":1.76107,"predDurPC1":0.641677,"durRatio":0.0,"rRatio":0.222222,"meanStrain":1.1,"strainAmp":0.7},{"id":11,"sheet":"Correlation","oem":"Audi","part":"XH-CB0927","compound":"NR-C020A-500","temp":23,"testStatus":1,"stiffDrop":0.2,"durPot":0.7,"cycles":345000.0,"partIdx":"002F","loadDir":"rad con","strainGL":2.145,"damLDSim":0.117035,"predDurLDSim":8.544453,"eps1S":1.3,"eps1A":0.6,"damPC1":1.263554,"predDurPC1":0.843413,"durRatio":0.829961,"rRatio":0.076923,"meanStrain":0.7,"strainAmp":0.6},{"id":12,"sheet":"Correlation","oem":"Audi","part":"XH-CB0927","compound":"NR-C120A-500","temp":23,"testStatus":1,"stiffDrop":0.2,"durPot":0.75,"cycles":370000.0,"partIdx":"002D","loadDir":"rad con","strainGL":2.145,"damLDSim":0.117035,"predDurLDSim":8.544453,"eps1S":1.3,"eps1A":0.6,"damPC1":0.975195,"predDurPC1":1.015627,"durRatio":0.73846,"rRatio":0.076923,"meanStrain":0.7,"strainAmp":0.6},{"id":13,"sheet":"Correlation","oem":"Audi","part":"XH-CB0928","compound":"NR-C020A-500","temp":23,"testStatus":2,"stiffDrop":0.2,"durPot":0.9,"cycles":360000.0,"partIdx":"006","loadDir":"rad","strainGL":3.5,"damLDSim":27.732,"predDurLDSim":0.036059,"eps1S":2.9,"eps1A":0.9,"damPC1":1.180277,"predDurPC1":0.887771,"durRatio":1.013775,"rRatio":0.37931,"meanStrain":2.0,"strainAmp":0.9},{"id":14,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2185","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0.28,"cycles":0,"partIdx":"006","loadDir":"rad","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":3.6,"eps1A":1.7,"damPC1":0.101173,"predDurPC1":2.207112,"durRatio":0.126863,"rRatio":0.055556,"meanStrain":1.9,"strainAmp":1.7},{"id":15,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2186","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0.12,"cycles":0,"partIdx":"004a","loadDir":"rad","strainGL":4.5,"damLDSim":46.0,"predDurLDSim":0.021739,"eps1S":4.2,"eps1A":2.0,"damPC1":0.121907,"predDurPC1":2.154436,"durRatio":0.055699,"rRatio":0.047619,"meanStrain":2.2,"strainAmp":2.0},{"id":16,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2188","compound":"NR-C020A-500","temp":23,"testStatus":2,"stiffDrop":0,"durPot":0.25,"cycles":0,"partIdx":"004a","loadDir":"rad","strainGL":6.0,"damLDSim":28.0,"predDurLDSim":0.035714,"eps1S":5.0,"eps1A":2.5,"damPC1":0.929513,"predDurPC1":1.048393,"durRatio":0.23846,"rRatio":0.0,"meanStrain":2.5,"strainAmp":2.5},{"id":17,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2188","compound":"NR-C120A-500","temp":23,"testStatus":2,"stiffDrop":0,"durPot":0.36,"cycles":0,"partIdx":"004a","loadDir":"rad","strainGL":6.0,"damLDSim":28.0,"predDurLDSim":0.035714,"eps1S":5.0,"eps1A":2.5,"damPC1":0.0,"predDurPC1":2.498538,"durRatio":0.144084,"rRatio":0.0,"meanStrain":2.5,"strainAmp":2.5},{"id":18,"sheet":"Correlation","oem":"BMW","part":"HH-CB1161","compound":"NR-C023A-550","temp":23,"testStatus":2,"stiffDrop":0.1,"durPot":0.65,"cycles":100000.0,"partIdx":"003","loadDir":"rad","strainGL":8.28,"damLDSim":92.601,"predDurLDSim":0.010799,"eps1S":3.6,"eps1A":1.6,"damPC1":0.868932,"predDurPC1":1.094688,"durRatio":0.593777,"rRatio":0.111111,"meanStrain":2.0,"strainAmp":1.6},{"id":19,"sheet":"Correlation","oem":"BMW","part":"HH-CB1162","compound":"NR-C023A-550","temp":23,"testStatus":2,"stiffDrop":0.1,"durPot":0.8,"cycles":120000.0,"partIdx":"003","loadDir":"rad","strainGL":2.5,"damLDSim":0.92244,"predDurLDSim":1.084081,"eps1S":1.8,"eps1A":0.8,"damPC1":1.22,"predDurPC1":0.866133,"durRatio":0.923646,"rRatio":0.111111,"meanStrain":1.0,"strainAmp":0.8},{"id":20,"sheet":"Correlation","oem":"BMW","part":"HH-CB1165","compound":"NR-C023A-550","temp":23,"testStatus":1,"stiffDrop":0.15,"durPot":1.0,"cycles":150000.0,"partIdx":"006","loadDir":"rad","strainGL":3.7,"damLDSim":41.211,"predDurLDSim":0.024265,"eps1S":3.0,"eps1A":1.4,"damPC1":1.342,"predDurPC1":0.804948,"durRatio":1.242317,"rRatio":0.066667,"meanStrain":1.6,"strainAmp":1.4},{"id":21,"sheet":"Correlation","oem":"BMW","part":"HH-CB1166","compound":"NR-C023A-550","temp":23,"testStatus":1,"stiffDrop":0.15,"durPot":1.0,"cycles":150000.0,"partIdx":"001","loadDir":"rad","strainGL":5.0,"damLDSim":5.1924,"predDurLDSim":0.192589,"eps1S":2.7,"eps1A":0.3,"damPC1":1.22,"predDurPC1":0.866133,"durRatio":1.154558,"rRatio":0.777778,"meanStrain":2.4,"strainAmp":0.3},{"id":22,"sheet":"Correlation","oem":"BMW","part":"HH-CB1167","compound":"NR-C023A-550","temp":23,"testStatus":2,"stiffDrop":0.15,"durPot":0.8,"cycles":120000.0,"partIdx":"001","loadDir":"rad","strainGL":5.5,"damLDSim":0.16119,"predDurLDSim":6.203859,"eps1S":2.85,"eps1A":0.35,"damPC1":0.099924,"predDurPC1":2.210355,"durRatio":0.361933,"rRatio":0.754386,"meanStrain":2.5,"strainAmp":0.35},{"id":23,"sheet":"Correlation","oem":"JLR","part":"XH-CB1176","compound":"NR-C270A-670","temp":23,"testStatus":1,"stiffDrop":0.12,"durPot":1.6,"cycles":160000.0,"partIdx":"002","loadDir":"radX tor","strainGL":4.0,"damLDSim":0.3,"predDurLDSim":3.333333,"eps1S":1.75,"eps1A":0.85,"damPC1":0.761896,"predDurPC1":1.185441,"durRatio":1.349709,"rRatio":0.028571,"meanStrain":0.9,"strainAmp":0.85},{"id":24,"sheet":"Correlation","oem":"BMW","part":"HH-CB1161","compound":"NR-C023A-550","temp":80,"testStatus":1,"stiffDrop":0.2,"durPot":1.0,"cycles":0,"partIdx":"003","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":3.6,"eps1A":1.8,"damPC1":1.648499,"predDurPC1":0.679651,"durRatio":1.471343,"rRatio":0.0,"meanStrain":1.8,"strainAmp":1.8},{"id":25,"sheet":"Correlation","oem":"BMW","part":"HH-CB1162","compound":"NR-C023A-550","temp":80,"testStatus":1,"stiffDrop":0.2,"durPot":1.1,"cycles":0,"partIdx":"003","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":2.8,"eps1A":1.3,"damPC1":0.712239,"predDurPC1":1.231959,"durRatio":0.892887,"rRatio":0.071429,"meanStrain":1.5,"strainAmp":1.3},{"id":26,"sheet":"Correlation","oem":"Audi","part":"XH-CB0926","compound":"NR-C020A-550","temp":70,"testStatus":1,"stiffDrop":0.2,"durPot":0.5,"cycles":100000.0,"partIdx":"003","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":1.3,"eps1A":0.65,"damPC1":1.0,"predDurPC1":0.998554,"durRatio":0.500724,"rRatio":0.0,"meanStrain":0.65,"strainAmp":0.65},{"id":27,"sheet":"Correlation","oem":"Audi","part":"XH-CB0927","compound":"NR-C020A-500","temp":70,"testStatus":1,"stiffDrop":0.2,"durPot":0.85,"cycles":170000.0,"partIdx":"002F","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":1.1,"eps1A":0.5,"damPC1":1.1,"predDurPC1":0.934399,"durRatio":0.909676,"rRatio":0.090909,"meanStrain":0.6,"strainAmp":0.5},{"id":28,"sheet":"Correlation","oem":"Audi","part":"XH-CB0928","compound":"NR-C020A-500","temp":70,"testStatus":1,"stiffDrop":0.2,"durPot":0.75,"cycles":75000.0,"partIdx":"006","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":2.9,"eps1A":0.9,"damPC1":1.0,"predDurPC1":0.998554,"durRatio":0.751086,"rRatio":0.37931,"meanStrain":2.0,"strainAmp":0.9},{"id":29,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2185","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"007","loadDir":"rad","strainGL":4.75,"damLDSim":12.03,"predDurLDSim":0,"eps1S":3.4,"eps1A":1.7,"damPC1":2.53397,"predDurPC1":0.455354,"durRatio":0.0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":30,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2186","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"004b","loadDir":"rad","strainGL":0,"damLDSim":0.52,"predDurLDSim":1.923077,"eps1S":2.6,"eps1A":1.3,"damPC1":0.408085,"predDurPC1":1.599525,"durRatio":0.0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":31,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2189-007","compound":"NR-C300A-620","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0,"eps1A":0,"damPC1":0.79,"predDurPC1":1.1,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":32,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2188-007","compound":"NR-C020-600","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0,"eps1A":0,"damPC1":1.45,"predDurPC1":0.76,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":33,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2186","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"004b","loadDir":"rad","strainGL":0,"damLDSim":0.52,"predDurLDSim":1.923077,"eps1S":2.6,"eps1A":1.3,"damPC1":1.262483,"predDurPC1":0.84396,"durRatio":0.0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":34,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2187-006","compound":"NR-C300A-600","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0,"eps1A":0,"damPC1":0.79,"predDurPC1":115.0,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":35,"sheet":"Correlation","oem":"Porsche","part":"XH-CB2396-005","compound":"NR-C020","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0,"eps1A":0,"damPC1":0.382,"predDurPC1":164.0,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":36,"sheet":"Correlation","oem":"Porsche","part":"XH-CB2429-003","compound":"NR-C020","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0,"eps1A":0,"damPC1":0.169,"predDurPC1":199.0,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":37,"sheet":"Correlation","oem":"BMW","part":"CB1970-002","compound":"NR-C023A","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":3.37,"eps1A":0,"damPC1":2.34,"predDurPC1":0.49,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":38,"sheet":"Correlation","oem":"BMW","part":"CB1972-003","compound":"NR-C023A","temp":23,"testStatus":1,"stiffDrop":0.2,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":2.38,"eps1A":0,"damPC1":1.03,"predDurPC1":0.97,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":39,"sheet":"Correlation","oem":"Volvo","part":"CB2188-013-B","compound":"NR-C300A","temp":23,"testStatus":1,"stiffDrop":0.264,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":3.3,"eps1A":0,"damPC1":1.65,"predDurPC1":0.68,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":40,"sheet":"Correlation","oem":"MSIL","part":"CB0490-000","compound":"NR-C120A","temp":23,"testStatus":1,"stiffDrop":0.03,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":1.34,"eps1A":0,"damPC1":4.0,"predDurPC1":0.12,"durRatio":0,"rRatio":0,"meanStrain":0,"strainAmp":0},{"id":41,"sheet":"Correlation","oem":"Renault","part":"XN-CB2668-006","compound":"NR-C040A","temp":23,"testStatus":2,"stiffDrop":0.5,"durPot":0,"cycles":0,"partIdx":"0.92","loadDir":"0","strainGL":-1.0,"damLDSim":0,"predDurLDSim":0.0,"eps1S":0.46,"eps1A":0.46,"damPC1":4.87,"predDurPC1":0.222937,"durRatio":0.0,"rRatio":-1.0,"meanStrain":-4.41,"strainAmp":4.87},{"id":42,"sheet":"Correlation","oem":"Tesla","part":"XS-CB2862-001","compound":"NR-C010A","temp":23,"testStatus":1,"stiffDrop":0.6,"durPot":0,"cycles":0,"partIdx":"0.44","loadDir":"0","strainGL":-1.0,"damLDSim":0,"predDurLDSim":0.0,"eps1S":0.44,"eps1A":0.44,"damPC1":0.85,"predDurPC1":1.109868,"durRatio":0.0,"rRatio":-1.0,"meanStrain":-0.41,"strainAmp":0.85},{"id":43,"sheet":"Correlation","oem":"Tesla","part":"XS-EL0808-002","compound":"NR-C023A-500","temp":23,"testStatus":1,"stiffDrop":0.6,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0.4,"eps1A":0.4,"damPC1":0.42,"predDurPC1":1.581766,"durRatio":0.0,"rRatio":-1.0,"meanStrain":-0.02,"strainAmp":0.42},{"id":44,"sheet":"Correlation","oem":"Tesla","part":"XS-EL0810-004","compound":"NR-C023A-550","temp":23,"testStatus":1,"stiffDrop":0.6,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0.435,"eps1A":0.435,"damPC1":0.85,"predDurPC1":1.109868,"durRatio":0.0,"rRatio":-1.0,"meanStrain":-0.415,"strainAmp":0.85},{"id":45,"sheet":"Correlation","oem":"HMC","part":"XU-CB2566-002","compound":"NR-C020A","temp":23,"testStatus":1,"stiffDrop":0.08,"durPot":0,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":0.83,"eps1A":0.83,"damPC1":0.78,"predDurPC1":1.169214,"durRatio":0.0,"rRatio":-1.0,"meanStrain":0.05,"strainAmp":0.78},{"id":46,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2186-010","compound":"NR-C020A-550","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0.12,"cycles":0,"partIdx":"4.2","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":4.2,"eps1A":2.0,"damPC1":0.121907,"predDurPC1":2.154436,"durRatio":0.055699,"rRatio":0.047619,"meanStrain":1.878093,"strainAmp":0.121907},{"id":47,"sheet":"Correlation","oem":"Volvo","part":"XH-CB2188","compound":"NR-C020A-500","temp":23,"testStatus":1,"stiffDrop":0,"durPot":0.25,"cycles":0,"partIdx":"","loadDir":"","strainGL":0,"damLDSim":0,"predDurLDSim":0,"eps1S":5.0,"eps1A":2.5,"damPC1":0.929513,"predDurPC1":1.048393,"durRatio":0.23846,"rRatio":0.0,"meanStrain":1.570487,"strainAmp":0.929513}];
+
+var DS=[], CH={}, activeFilter='All';
+
+// OEM colour palette
+var OEM_COLS={'Audi':'#4F8EF7','BMW':'#F7A033','Volvo':'#00C896','JLR':'#A259FF','Porsche':'#F74F4F','Tesla':'#E04BC8','Renault':'#F7D74F','MSIL':'#4FF7D7','HMC':'#7AF74F','default':'#9BA5BF'};
+function oemCol(oem){return OEM_COLS[oem]||OEM_COLS.default;}
+
+var CHART_DEFAULTS={responsive:true,maintainAspectRatio:false,animation:{duration:600,easing:'easeOutQuart'},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(22,27,39,.95)',titleColor:'#F0F4FF',bodyColor:'#9BA5BF',borderColor:'rgba(255,255,255,.1)',borderWidth:1,padding:10}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9},maxRotation:40,autoSkip:true}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:10}},beginAtZero:true}}};
+
+function sw(t,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+  if(t==='charts'){setTimeout(renderCharts,80);}
+  if(t==='report'){setTimeout(renderReport,80);}
+  if(t==='overview'){setTimeout(renderOverview,80);}
+}
+
+function setSave(s){
+  var d=document.querySelector('.save-dot'), l=document.getElementById('save-label');
+  d.className='save-dot '+(s==='saving'?'saving':s==='saved'?'saved':'');
+  l.textContent=s==='saving'?'Saving…':s==='saved'?'Saved':'—';
+}
+
+async function saveDS(){
+  setSave('saving');
+  try{await window.storage.set('vc2024-v3',JSON.stringify(DS));setSave('saved');}
+  catch(e){setSave('');}
+}
+
+async function loadDS(){
+  try{
+    var r=await window.storage.get('vc2024-v3');
+    DS=r&&r.value?JSON.parse(r.value):JSON.parse(JSON.stringify(SEED));
+    if(!r||!r.value) await saveDS();
+  }catch(e){DS=JSON.parse(JSON.stringify(SEED));}
+  refresh(); setSave('saved');
+}
+
+function refresh(){
+  var n=DS.length;
+  document.getElementById('count-pill').textContent=n+' part'+(n!==1?'s':'');
+  buildFilters(); renderTable(); renderKPIs(); renderOverview();
+}
+
+function toast(msg,type='g'){
+  var t=document.getElementById('toast');
+  var ico=type==='g'?'✓':type==='r'?'✕':'ℹ';
+  t.innerHTML='<span style="color:var(--'+type+');font-weight:700">'+ico+'</span> '+msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function gv(id){return parseFloat(document.getElementById(id).value)||0;}
+function gs(id){return document.getElementById(id).value||'';}
+
+function compute(){
+  var p1=gv('n-p1'),d1=gv('n-d1'),dl=gv('n-dl'),pl=gv('n-pl');
+  document.getElementById('r1').textContent=p1?p1.toFixed(4):'—';
+  document.getElementById('r2').textContent=d1?d1.toFixed(6):'—';
+  document.getElementById('r3').textContent=pl?pl.toFixed(4):'—';
+  var ratio=(dl>0&&d1>0)?d1/dl:null;
+  document.getElementById('r4').textContent=ratio!==null?ratio.toFixed(4):'—';
+  var ts=parseInt(document.getElementById('n-ts').value)||1;
+  var m={1:['Pass 100%','pass'],2:['Cracks','crack'],3:['Not passed','fail']};
+  document.getElementById('r5').innerHTML='<span class="sb '+m[ts][1]+'">'+m[ts][0]+'</span>';
+}
+
+function addEntry(){
+  var oem=gs('n-oem'),part=gs('n-part');
+  if(!oem&&!part){toast('Enter OEM and Part Number','r');return;}
+  DS.push({id:Date.now(),sheet:'User entry',oem:oem,part:part,compound:gs('n-comp'),temp:gv('n-temp'),
+    testStatus:parseInt(document.getElementById('n-ts').value)||1,
+    stiffDrop:gv('n-sd'),durPot:gv('n-dp'),cycles:gv('n-cyc'),partIdx:'',loadDir:gs('n-load'),
+    strainGL:gv('n-gl'),damLDSim:gv('n-dl'),predDurLDSim:gv('n-pl'),
+    eps1S:gv('n-e1s'),eps1A:gv('n-e1a'),damPC1:gv('n-d1'),predDurPC1:gv('n-p1'),
+    durRatio:gv('n-dr'),rRatio:gv('n-rr'),meanStrain:gv('n-ms'),strainAmp:gv('n-sa')});
+  saveDS(); refresh(); renderCharts(); renderReport();
+  toast('Entry saved & dataset updated');
+}
+
+function removeEntry(id){
+  DS=DS.filter(e=>e.id!==id);
+  saveDS(); refresh(); renderCharts(); renderReport();
+  toast('Entry removed','r');
+}
+
+// BUILD FILTER CHIPS
+function buildFilters(){
+  var oems=['All',...[...new Set(DS.map(e=>e.oem))].sort()];
+  var fb=document.getElementById('filter-bar');
+  fb.innerHTML=oems.map(o=>'<button class="filter-chip'+(o===activeFilter?' active':'')+'" onclick="setFilter(\''+o+'\',this)">'+o+'</button>').join('');
+}
+
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function filteredDS(){return activeFilter==='All'?DS:DS.filter(e=>e.oem===activeFilter);}
+
+// TABLE
+function renderTable(){
+  var fd=filteredDS();
+  var tb=document.getElementById('ds-tbody');
+  if(!fd.length){tb.innerHTML='<tr><td colspan="21" style="text-align:center;padding:24px;color:var(--t3);font-size:12px">No entries</td></tr>';return;}
+  tb.innerHTML=fd.map((e,i)=>{
+    var cls=e.testStatus===1?'pass':e.testStatus===2?'crack':'fail';
+    var lbl=e.testStatus===1?'Pass':e.testStatus===2?'Cracks':'Fail';
+    var dcls=e.damPC1>1?'color:var(--r)':e.damPC1>0.7?'color:var(--a)':'color:var(--g)';
+    var pdCapped=Math.min(e.predDurLDSim,10);
+    return '<tr>'+
+      '<td class="td-num">'+(i+1)+'</td>'+
+      '<td><span class="oem-chip" style="background:'+oemCol(e.oem)+'20;color:'+oemCol(e.oem)+'">'+e.oem+'</span></td>'+
+      '<td class="td-hi td-mono">'+e.part+'</td>'+
+      '<td class="td-mono" style="color:var(--t3);font-size:10px">'+e.compound+'</td>'+
+      '<td class="td-num">'+e.temp+'°</td>'+
+      '<td><span class="sb '+cls+'">'+lbl+'</span></td>'+
+      '<td class="td-num">'+(e.stiffDrop?(e.stiffDrop*100).toFixed(0)+'%':'—')+'</td>'+
+      '<td class="td-num">'+(e.durPot||'—')+'</td>'+
+      '<td class="td-num">'+(e.strainGL||'—')+'</td>'+
+      '<td style="'+dcls+';font-family:monospace;font-size:10px">'+(e.damLDSim?e.damLDSim.toFixed(3):'—')+'</td>'+
+      '<td class="td-num">'+(e.predDurLDSim?e.predDurLDSim.toFixed(3):'—')+'</td>'+
+      '<td class="td-num">'+(e.eps1S||'—')+'</td>'+
+      '<td class="td-num">'+(e.eps1A||'—')+'</td>'+
+      '<td style="'+dcls+';font-family:monospace;font-size:10px;font-weight:600">'+e.damPC1.toFixed(3)+'</td>'+
+      '<td style="font-weight:600;color:var(--t1);font-family:monospace;font-size:10px">'+e.predDurPC1.toFixed(3)+'</td>'+
+      '<td class="td-num">'+e.durRatio.toFixed(3)+'</td>'+
+      '<td class="td-num">'+e.rRatio.toFixed(3)+'</td>'+
+      '<td class="td-num">'+e.meanStrain.toFixed(2)+'</td>'+
+      '<td class="td-num">'+e.strainAmp.toFixed(2)+'</td>'+
+      '<td>'+(e.durRatio>0?(e.durRatio>=1?'<span class="sb target">On target</span>':'<span class="sb miss">Below</span>'):'—')+'</td>'+
+      '<td><button class="btn-danger" onclick="removeEntry('+e.id+')">✕</button></td>'+
+      '</tr>';
+  }).join('');
+}
+
+// KPIs
+function renderKPIs(){
+  var n=DS.length;
+  var pass=DS.filter(e=>e.testStatus===1).length;
+  var crack=DS.filter(e=>e.testStatus===2).length;
+  var fail=DS.filter(e=>e.testStatus===3).length;
+  var onTarget=DS.filter(e=>e.durRatio>=1).length;
+  var avgPC1=n?DS.reduce((a,e)=>a+e.predDurPC1,0)/n:0;
+  var avgDam=n?DS.reduce((a,e)=>a+e.damPC1,0)/n:0;
+  var kpis=[
+    {label:'Total parts',val:n,sub:pass+' pass · '+crack+' cracks · '+fail+' fail',color:'var(--g)'},
+    {label:'Pass rate',val:(n?pass/n*100:0).toFixed(0)+'%',sub:pass+' of '+n+' parts',color:'var(--g)'},
+    {label:'Avg pred dura PC-1',val:avgPC1.toFixed(2),sub:'vs LDSim method',color:'var(--b)'},
+    {label:'Avg damage index',val:avgDam.toFixed(3),sub:'PC-1 method',color:avgDam>1?'var(--r)':avgDam>0.7?'var(--a)':'var(--g)'},
+    {label:'On-target ratio',val:onTarget+'/'+n,sub:'durRatio ≥ 1.0',color:'var(--p)'},
+  ];
+  document.getElementById('kpi-row').innerHTML=kpis.map(k=>'<div class="kpi" style="--kpi-color:'+k.color+'"><div class="kpi-label">'+k.label+'</div><div class="kpi-val" style="color:'+k.color+'">'+k.val+'</div><div class="kpi-sub">'+k.sub+'</div></div>').join('');
+}
+
+// CHART HELPERS
+function dc(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+function mkCfg(type,data,opts){return{type,data,options:{...CHART_DEFAULTS,...opts}};}
+
+function col_for(e){
+  var c=oemCol(e.oem);
+  return c+'CC';
+}
+
+// OVERVIEW
+function renderOverview(){
+  if(!DS.length)return;
+  // Show first 20 for overview charts
+  var d=DS.slice(0,20);
+  var lbs=d.map(e=>e.part.split('-').slice(-1)[0]);
+
+  dc('ov-c1');
+  CH['ov-c1']=new Chart(document.getElementById('ov-c1'),{
+    type:'bar',
+    data:{labels:lbs,datasets:[
+      {label:'PC-1',data:d.map(e=>Math.min(e.predDurPC1,5)),backgroundColor:'#00C896AA',borderRadius:3},
+      {label:'LDSim',data:d.map(e=>Math.min(e.predDurLDSim,5)),backgroundColor:'#4F8EF799',borderRadius:3}
+    ]},
+    options:{...CHART_DEFAULTS,scales:{x:{...CHART_DEFAULTS.scales.x,stacked:false},y:{...CHART_DEFAULTS.scales.y}}}
+  });
+
+  dc('ov-c2');
+  CH['ov-c2']=new Chart(document.getElementById('ov-c2'),{
+    type:'bar',
+    data:{labels:lbs,datasets:[{label:'Dam',data:d.map(e=>Math.min(e.damPC1,3)),backgroundColor:d.map(e=>e.damPC1>1?'#F74F4FCC':e.damPC1>0.7?'#F7A033CC':'#00C896CC'),borderRadius:3}]},
+    options:{...CHART_DEFAULTS}
+  });
+
+  dc('ov-c3');
+  var oems=[...new Set(DS.map(e=>e.oem))];
+  CH['ov-c3']=new Chart(document.getElementById('ov-c3'),{
+    type:'scatter',
+    data:{datasets:oems.map(oem=>({
+      label:oem,
+      data:DS.filter(e=>e.oem===oem&&(e.meanStrain||e.strainAmp)).map(e=>({x:e.meanStrain,y:e.strainAmp})),
+      backgroundColor:oemCol(oem)+'BB',pointRadius:6,pointHoverRadius:8
+    }))},
+    options:{...CHART_DEFAULTS,plugins:{legend:{display:true,position:'right',labels:{color:'#9BA5BF',font:{size:9},boxWidth:8,padding:6}}},
+      scales:{x:{title:{display:true,text:'Mean strain',color:'#5A6480',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9}}},
+              y:{title:{display:true,text:'Strain amplitude',color:'#5A6480',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9}}}}}
+  });
+
+  dc('ov-c4');
+  var oem_counts={};
+  DS.forEach(e=>oem_counts[e.oem]=(oem_counts[e.oem]||0)+1);
+  CH['ov-c4']=new Chart(document.getElementById('ov-c4'),{
+    type:'doughnut',
+    data:{labels:Object.keys(oem_counts),datasets:[{data:Object.values(oem_counts),backgroundColor:Object.keys(oem_counts).map(o=>oemCol(o)),borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',animation:{duration:600},
+      plugins:{legend:{position:'right',labels:{color:'#9BA5BF',font:{size:10},padding:8,boxWidth:8}},
+      tooltip:{backgroundColor:'rgba(22,27,39,.95)',titleColor:'#F0F4FF',bodyColor:'#9BA5BF'}}}
+  });
+}
+
+// FULL CHARTS
+function renderCharts(){
+  if(!DS.length)return;
+  var lbs=DS.map(e=>e.part);
+  var oems=[...new Set(DS.map(e=>e.oem))];
+
+  // Chart KPIs
+  var n=DS.length,pass=DS.filter(e=>e.testStatus===1).length,crack=DS.filter(e=>e.testStatus===2).length,fail=DS.filter(e=>e.testStatus===3).length;
+  document.getElementById('chart-kpi').innerHTML=[
+    {l:'Parts',v:n,c:'var(--g)'},{l:'Pass',v:pass,c:'var(--g)'},
+    {l:'Cracks',v:crack,c:'var(--a)'},{l:'Fail',v:fail,c:'var(--r)'}
+  ].map(k=>'<div class="kpi" style="--kpi-color:'+k.c+'"><div class="kpi-label">'+k.l+'</div><div class="kpi-val" style="color:'+k.c+'">'+k.v+'</div></div>').join('');
+
+  dc('c1');CH['c1']=new Chart(document.getElementById('c1'),{type:'bar',data:{labels:lbs,datasets:[
+    {label:'PC-1',data:DS.map(e=>Math.min(e.predDurPC1,6)),backgroundColor:'#00C896AA',borderRadius:3},
+    {label:'LDSim',data:DS.map(e=>Math.min(e.predDurLDSim,6)),backgroundColor:'#4F8EF766',borderRadius:3}
+  ]},options:{...CHART_DEFAULTS}});
+
+  dc('c2');CH['c2']=new Chart(document.getElementById('c2'),{type:'bar',data:{labels:lbs,datasets:[{label:'Dam PC-1',data:DS.map(e=>Math.min(e.damPC1,3)),backgroundColor:DS.map(e=>e.damPC1>1?'#F74F4FCC':e.damPC1>0.7?'#F7A033CC':'#00C896CC'),borderRadius:3}]},options:{...CHART_DEFAULTS}});
+
+  dc('c3');CH['c3']=new Chart(document.getElementById('c3'),{type:'scatter',data:{datasets:oems.map(oem=>({
+    label:oem,data:DS.filter(e=>e.oem===oem).map(e=>({x:e.predDurPC1,y:e.durPot,label:e.part})),
+    backgroundColor:oemCol(oem)+'BB',pointRadius:7,pointHoverRadius:10
+  }))},options:{...CHART_DEFAULTS,plugins:{legend:{display:true,position:'right',labels:{color:'#9BA5BF',font:{size:9},boxWidth:8}},tooltip:{...CHART_DEFAULTS.plugins.tooltip,callbacks:{label:ctx=>`${ctx.dataset.label}: (${ctx.parsed.x.toFixed(2)}, ${ctx.parsed.y.toFixed(2)})`}}},
+    scales:{x:{title:{display:true,text:'Pred. dura PC-1',color:'#5A6480',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9}}},y:{title:{display:true,text:'Actual potential',color:'#5A6480',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9}}}}}});
+
+  dc('c4');CH['c4']=new Chart(document.getElementById('c4'),{type:'scatter',data:{datasets:oems.map(oem=>({
+    label:oem,data:DS.filter(e=>e.oem===oem&&e.strainAmp>0).map(e=>({x:e.meanStrain,y:e.strainAmp})),
+    backgroundColor:oemCol(oem)+'BB',pointRadius:7,pointHoverRadius:10
+  }))},options:{...CHART_DEFAULTS,plugins:{legend:{display:true,position:'right',labels:{color:'#9BA5BF',font:{size:9},boxWidth:8}}},
+    scales:{x:{title:{display:true,text:'Mean strain',color:'#5A6480',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9}}},y:{title:{display:true,text:'Strain amplitude',color:'#5A6480',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5A6480',font:{size:9}}}}}});
+
+  dc('c5');CH['c5']=new Chart(document.getElementById('c5'),{type:'line',data:{labels:lbs,datasets:[
+    {label:'PC-1',data:DS.map(e=>Math.min(e.damPC1,3)),borderColor:'#00C896',backgroundColor:'rgba(0,200,150,.06)',fill:true,tension:.3,pointRadius:3},
+    {label:'LDSim',data:DS.map(e=>Math.min(e.damLDSim,3)),borderColor:'#4F8EF7',backgroundColor:'rgba(79,142,247,.04)',fill:true,tension:.3,pointRadius:3,borderDash:[4,3]}
+  ]},options:{...CHART_DEFAULTS}});
+
+  dc('c6');CH['c6']=new Chart(document.getElementById('c6'),{type:'bar',data:{labels:lbs,datasets:[
+    {label:'GL Strain',data:DS.map(e=>Math.max(0,e.strainGL)),backgroundColor:'#4F8EF799',borderRadius:3},
+    {label:'eps1_en',data:DS.map(e=>e.eps1S),backgroundColor:'#00C89666',borderRadius:3}
+  ]},options:{...CHART_DEFAULTS}});
+}
+
+// REPORT
+function renderReport(){
+  var n=DS.length;
+  if(!n){document.getElementById('rep-kpi').innerHTML='<div class="card" style="color:var(--t3);font-size:12px;text-align:center;padding:32px">No entries yet.</div>';return;}
+  var pass=DS.filter(e=>e.testStatus===1).length,crack=DS.filter(e=>e.testStatus===2).length,fail=DS.filter(e=>e.testStatus===3).length;
+  var avgPC1=(DS.reduce((a,e)=>a+e.predDurPC1,0)/n).toFixed(3);
+  var avgLDS=Math.min(10,DS.reduce((a,e)=>a+e.predDurLDSim,0)/n).toFixed(3);
+  var avgDam=(DS.reduce((a,e)=>a+e.damPC1,0)/n).toFixed(4);
+  var onTarget=DS.filter(e=>e.durRatio>=1).length;
+  var byOEM={};DS.forEach(e=>byOEM[e.oem]=(byOEM[e.oem]||0)+1);
+
+  document.getElementById('rep-kpi').innerHTML=`
+    <div class="g5" style="margin-bottom:14px">
+      <div class="kpi" style="--kpi-color:var(--g)"><div class="kpi-label">Total parts</div><div class="kpi-val" style="color:var(--g)">${n}</div></div>
+      <div class="kpi" style="--kpi-color:var(--g)"><div class="kpi-label">Pass rate</div><div class="kpi-val" style="color:var(--g)">${(pass/n*100).toFixed(0)}%</div></div>
+      <div class="kpi" style="--kpi-color:var(--b)"><div class="kpi-label">Avg pred dura PC-1</div><div class="kpi-val" style="color:var(--b)">${avgPC1}</div></div>
+      <div class="kpi" style="--kpi-color:var(--a)"><div class="kpi-label">Avg damage (PC-1)</div><div class="kpi-val" style="color:var(--a)">${avgDam}</div></div>
+      <div class="kpi" style="--kpi-color:var(--p)"><div class="kpi-label">On-target (≥1)</div><div class="kpi-val" style="color:var(--p)">${onTarget}/${n}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ct"><span class="ct-dot"></span>Assessment summary</div>
+      <p style="font-size:12px;color:var(--t2);line-height:2">
+        <strong style="color:var(--t1)">${n}</strong> bushing parts analysed across <strong style="color:var(--t1)">${Object.keys(byOEM).length}</strong> OEMs —
+        <strong style="color:var(--g)">${pass} passed (100%)</strong>,
+        <strong style="color:var(--a)">${crack} passed with cracks</strong>,
+        <strong style="color:var(--r)">${fail} not passed</strong>.<br>
+        Average predicted durability PC-1 new: <strong style="color:var(--g)">${avgPC1}</strong> · LDSim: <strong style="color:var(--b)">${avgLDS}</strong> · Avg damage index (PC-1): <strong style="color:var(--a)">${avgDam}</strong>.<br>
+        <strong style="color:var(--t1)">${onTarget} of ${n}</strong> parts meet the durability pot/pred target of ≥ 1.0.
+        OEM breakdown: ${Object.entries(byOEM).map(([o,c])=>`<span style="color:${oemCol(o)}">${o} (${c})</span>`).join(' · ')}.
+      </p>
+    </div>
+  `;
+
+  document.getElementById('rep-charts').style.display='grid';
+  var pass_c=pass,crack_c=crack,fail_c=fail;
+  dc('rc1');CH['rc1']=new Chart(document.getElementById('rc1'),{type:'doughnut',data:{labels:['Pass 100%','With cracks','Not passed'],datasets:[{data:[pass_c,crack_c,fail_c],backgroundColor:['#00C896','#F7A033','#F74F4F'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',animation:{duration:600},plugins:{legend:{position:'bottom',labels:{color:'#9BA5BF',font:{size:11},padding:14,boxWidth:10}},tooltip:{backgroundColor:'rgba(22,27,39,.95)',titleColor:'#F0F4FF',bodyColor:'#9BA5BF'}}}});
+  dc('rc2');CH['rc2']=new Chart(document.getElementById('rc2'),{type:'bar',data:{labels:DS.map(e=>e.part),datasets:[{label:'Ratio',data:DS.map(e=>e.durRatio),backgroundColor:DS.map(e=>e.durRatio>=1?'#00C896CC':'#F74F4FAA'),borderRadius:3}]},options:{...CHART_DEFAULTS,plugins:{...CHART_DEFAULTS.plugins,annotation:{annotations:{line:{type:'line',yMin:1,yMax:1,borderColor:'rgba(255,255,255,.2)',borderWidth:1,borderDash:[4,4]}}}}}});
+}
+
+compute();
+loadDS();
+</script>
+</body>
+</html>
